@@ -10,7 +10,8 @@ const connectDB = async () => {
     console.log(`MongoDB 连接成功: ${conn.connection.host}`);
   } catch (error) {
     console.error(`数据库连接错误: ${error.message}`);
-    process.exit(1);
+    console.warn('警告: 应用将在没有数据库连接的情况下继续运行（仅用于演示）');
+    // process.exit(1); // 暂时注释掉，用于演示
   }
 };
 
