@@ -98,6 +98,7 @@ cp .env.example .env
 
 ```env
 PORT=3000
+HOST=0.0.0.0
 MONGODB_URI=mongodb://localhost:27017/douyin_operation
 JWT_SECRET=your-secret-key-change-in-production
 JWT_EXPIRE=7d
@@ -127,7 +128,23 @@ cd ../frontend
 npm install
 ```
 
-#### 6. 启动前端开发服务器
+#### 6. 配置前端环境变量（可选）
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env` 文件（如需远程访问后端）：
+
+```env
+# 本地开发
+VITE_API_URL=http://localhost:3000
+
+# 远程访问（将 <your-ip> 替换为实际的服务器 IP）
+# VITE_API_URL=http://<your-ip>:3000
+```
+
+#### 7. 启动前端开发服务器
 
 ```bash
 npm run dev
@@ -179,6 +196,87 @@ npm run dev
 
 - `GET /api/schedules` - 获取定时任务列表
 - `POST /api/schedules/:id/cancel` - 取消定时任务
+
+## 远程访问配置
+
+本项目已配置支持远程访问，可以通过局域网或公网 IP 访问应用。
+
+### 获取访问地址
+
+#### 1. 获取服务器 IP 地址
+
+**Linux/Mac:**
+```bash
+# 获取局域网 IP
+ip addr show | grep inet
+
+# 或者
+ifconfig | grep inet
+```
+
+**Windows:**
+```cmd
+ipconfig
+```
+
+#### 2. 访问地址
+
+启动服务后，可以通过以下地址访问：
+
+- **前端访问地址**: `http://<your-ip>:8080`
+- **后端 API 地址**: `http://<your-ip>:3000`
+- **健康检查**: `http://<your-ip>:3000/health`
+
+将 `<your-ip>` 替换为你的服务器 IP 地址，例如：
+- 局域网访问: `http://192.168.1.100:8080`
+- 公网访问: `http://123.45.67.89:8080`
+
+### 配置说明
+
+#### 后端配置
+
+后端默认监听 `0.0.0.0`，允许所有网络接口访问。可在 `.env` 中配置：
+
+```env
+HOST=0.0.0.0  # 允许远程访问
+# HOST=127.0.0.1  # 仅本地访问
+```
+
+#### 前端配置
+
+前端开发服务器已配置 `host: '0.0.0.0'`，支持远程访问。
+
+如需从远程客户端访问远程服务器的后端，需配置 `.env`:
+
+```env
+VITE_API_URL=http://<your-server-ip>:3000
+```
+
+### 防火墙配置
+
+如果无法访问，请检查防火墙设置：
+
+**Linux (UFW):**
+```bash
+sudo ufw allow 3000
+sudo ufw allow 8080
+```
+
+**Linux (firewalld):**
+```bash
+sudo firewall-cmd --permanent --add-port=3000/tcp
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+```
+
+**云服务器**: 在安全组/防火墙规则中开放 3000 和 8080 端口
+
+### 注意事项
+
+1. **安全性**: 生产环境建议配置 HTTPS 和访问控制
+2. **CORS**: 后端已配置 CORS，支持跨域访问
+3. **网络**: 确保客户端和服务器在同一网络或服务器有公网 IP
+4. **端口占用**: 确保 3000 和 8080 端口未被占用
 
 ## 使用说明
 

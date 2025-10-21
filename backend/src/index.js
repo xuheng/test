@@ -47,7 +47,11 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
-app.listen(PORT, () => {
-  console.log(`服务器运行在端口 ${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`服务器运行在 http://${HOST}:${PORT}`);
+  if (HOST === '0.0.0.0') {
+    console.log(`远程访问地址: http://<your-ip>:${PORT}`);
+  }
 });
